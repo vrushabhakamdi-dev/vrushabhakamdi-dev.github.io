@@ -241,30 +241,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let activeSkillKey = null;
     let switchTimeoutId = null;
+    let collapseTimeoutId = null;
 
-    function collapseSkillDetails() {
-        activeSkillKey = null;
+    function clearPendingSkillTimers() {
         if (switchTimeoutId) {
             clearTimeout(switchTimeoutId);
             switchTimeoutId = null;
         }
+        if (collapseTimeoutId) {
+            clearTimeout(collapseTimeoutId);
+            collapseTimeoutId = null;
+        }
+    }
+
+    function collapseSkillDetails() {
+        clearPendingSkillTimers();
+        activeSkillKey = null;
+
         skillCards.forEach(btn => {
             btn.classList.remove('active');
             btn.setAttribute('aria-expanded', 'false');
+            btn.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
         });
-        if (detailsPanel) {
-            detailsPanel.classList.remove('open', 'switching');
-            setTimeout(() => {
-                if (!detailsPanel.classList.contains('open')) {
-                    detailsPanel.hidden = true;
-                }
-            }, 350);
-        }
+
+        if (!detailsPanel) return;
+
+        detailsPanel.classList.remove('open', 'switching');
+        collapseTimeoutId = setTimeout(() => {
+            if (activeSkillKey === null && !detailsPanel.classList.contains('open')) {
+                detailsPanel.hidden = true;
+            }
+            collapseTimeoutId = null;
+        }, 350);
     }
 
     function populateSkillContent(skillKey) {
         const data = skillDetailsData[skillKey];
-        if (!data || !detailsPanel || !detailsTitle || !detailsSummary || !subskillsGrid) return;
+        if (!data || !detailsPanel || !detailsTitle || !detailsSummary || !subskillsGrid) return false;
 
         if (detailsBadge) {
             detailsBadge.textContent = data.badge;
@@ -297,45 +310,55 @@ document.addEventListener('DOMContentLoaded', () => {
             cardEl.appendChild(descEl);
             subskillsGrid.appendChild(cardEl);
         });
+
+        return true;
     }
 
     function selectSkill(skillKey, clickedCard) {
-        const wasAlreadyOpen = activeSkillKey !== null && !detailsPanel.hidden;
+        if (!Object.prototype.hasOwnProperty.call(skillDetailsData, skillKey) || !detailsPanel) return;
+
+        const panelCurrentlyVisible = !detailsPanel.hidden && detailsPanel.classList.contains('open');
+        clearPendingSkillTimers();
         activeSkillKey = skillKey;
 
         skillCards.forEach(btn => {
             const isSelected = btn === clickedCard;
             btn.classList.toggle('active', isSelected);
             btn.setAttribute('aria-expanded', String(isSelected));
+            if (!isSelected) {
+                btn.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+            }
         });
 
-        if (switchTimeoutId) {
-            clearTimeout(switchTimeoutId);
-            switchTimeoutId = null;
-        }
-
-        if (wasAlreadyOpen) {
+        if (panelCurrentlyVisible) {
             detailsPanel.classList.add('switching');
             switchTimeoutId = setTimeout(() => {
-                populateSkillContent(skillKey);
+                if (activeSkillKey === skillKey) {
+                    populateSkillContent(skillKey);
+                }
                 detailsPanel.classList.remove('switching');
                 switchTimeoutId = null;
             }, 140);
         } else {
-            populateSkillContent(skillKey);
+            detailsPanel.classList.remove('switching');
             detailsPanel.hidden = false;
+            populateSkillContent(skillKey);
             requestAnimationFrame(() => {
-                detailsPanel.classList.add('open');
+                if (activeSkillKey === skillKey) {
+                    detailsPanel.classList.add('open');
+                }
             });
         }
     }
 
     skillCards.forEach(card => {
-        card.addEventListener('click', () => {
-            const key = card.getAttribute('data-skill');
-            if (!key || !skillDetailsData[key]) return;
+        card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const key = card.dataset.skill || card.getAttribute('data-skill');
+            if (!key || !Object.prototype.hasOwnProperty.call(skillDetailsData, key)) return;
 
-            if (activeSkillKey === key && detailsPanel && !detailsPanel.hidden) {
+            const isPanelOpen = detailsPanel && !detailsPanel.hidden && detailsPanel.classList.contains('open');
+            if (activeSkillKey === key && isPanelOpen) {
                 collapseSkillDetails();
                 return;
             }
@@ -345,7 +368,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (closeDetailsBtn) {
-        closeDetailsBtn.addEventListener('click', collapseSkillDetails);
+        closeDetailsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            collapseSkillDetails();
+        });
     }
 
     // 4. 3D Card Tilt Engine (Applied across Skill, Project, and Contact Cards)
@@ -367,9 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         card.addEventListener('mouseleave', () => {
-            if (!card.classList.contains('active')) {
-                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
-            }
+            card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
         });
     });
 
