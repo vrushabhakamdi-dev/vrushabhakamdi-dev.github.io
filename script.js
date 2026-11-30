@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     type();
 
-    // 3. 3D Card Tilt Engine (Applied across Skill, Project, and Contact Cards)
+    // 3. 3D Card Tilt Engine (Applied across Skill, Project, Contact, and Cybersecurity Cards)
     const tiltCards = document.querySelectorAll('.card, .project-card, .contact-box');
 
     tiltCards.forEach(card => {
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // 4. Scroll Reveal Observer
-    const revealElements = document.querySelectorAll('.card, .project-card, .about-card, .contact-box, .section-title');
+    const revealElements = document.querySelectorAll('.card, .project-card, .about-card, .contact-box, .section-title, .cyber-header, .cyber-subsection-title');
 
     revealElements.forEach(el => el.classList.add('reveal'));
 
