@@ -20,6 +20,10 @@
     text-decoration: none;
 }
 
+section[id] {
+    scroll-margin-top: 84px;
+}
+
 body {
     background-color: var(--bg-dark);
     color: var(--text-body);
@@ -358,7 +362,7 @@ header, section, footer {
 }
 
 .skill-details-panel.open {
-    max-height: 2000px;
+    max-height: 3600px;
     opacity: 1;
     transform: translateY(0);
 }
