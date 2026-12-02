@@ -325,7 +325,7 @@ header, section, footer {
     outline-offset: 3px;
 }
 
-.skill-card.active {
+.skill-card.selected {
     border-color: var(--accent-emerald-bright);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 24px rgba(16, 185, 129, 0.25);
     background: rgba(16, 185, 129, 0.08);
@@ -348,7 +348,7 @@ header, section, footer {
     transition: transform 0.3s ease;
 }
 
-.skill-card.active .skill-expand-hint i {
+.skill-card.selected .skill-expand-hint i {
     transform: rotate(180deg);
 }
 
