@@ -126,111 +126,146 @@ document.addEventListener('DOMContentLoaded', () => {
 
     type();
 
-    // 3. Interactive Skills Explorer (All Skill Cards)
-    const skillDetailsData = {
-        web: {
+    // 3. Scroll Reveal Observer (Registered BEFORE Skills Explorer so skill cards never stay stuck at opacity: 0)
+    const revealElements = document.querySelectorAll('.card, .project-card, .about-card, .contact-box, .section-title');
+
+    revealElements.forEach(el => el.classList.add('reveal'));
+
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, {
+        root: null,
+        threshold: 0.05
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // Safety fallback: ensure skill cards in or above viewport are active immediately
+    document.querySelectorAll('.skill-card').forEach(card => {
+        const rect = card.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 1.15) {
+            card.classList.add('active');
+        }
+    });
+
+    // 4. Interactive Skills Explorer (Immutable Catalog + Single Source of Truth State)
+    const SKILLS_CATALOG = Object.freeze({
+        web: Object.freeze({
+            id: "web",
             badge: "Frontend & Web Fundamentals",
             title: "Web Development",
             summary: "Responsive UI design, dynamic DOM manipulation, HTML5, CSS3, JavaScript, and interactive web application interfaces.",
-            tech: ["HTML5", "CSS3", "JavaScript", "Responsive UI", "DOM Manipulation", "Interactive Web Interfaces"],
-            subskills: [
-                { name: "HTML5", desc: "Semantic structure, clean markup, and accessible web document foundations." },
-                { name: "CSS3", desc: "Modern layouts, glassmorphism, transitions, and adaptive styling rules." },
-                { name: "JavaScript", desc: "Client-side logic, event handling, API requests, and dynamic behavior." },
-                { name: "Responsive UI", desc: "Layouts tailored to adapt smoothly across desktop, tablet, and mobile screens." },
-                { name: "DOM Manipulation", desc: "Real-time element updates, interactive states, and dynamic UI rendering." },
-                { name: "Interactive Web Interfaces", desc: "Engaging controls, visual feedback, and browser-based utility tools." }
-            ]
-        },
-        nextjs: {
+            tech: Object.freeze(["HTML5", "CSS3", "JavaScript", "Responsive UI", "DOM Manipulation", "Interactive Web Interfaces"]),
+            subskills: Object.freeze([
+                Object.freeze({ name: "HTML5", desc: "Semantic structure, clean markup, and accessible web document foundations." }),
+                Object.freeze({ name: "CSS3", desc: "Modern layouts, glassmorphism, transitions, and adaptive styling rules." }),
+                Object.freeze({ name: "JavaScript", desc: "Client-side logic, event handling, API requests, and dynamic behavior." }),
+                Object.freeze({ name: "Responsive UI", desc: "Layouts tailored to adapt smoothly across desktop, tablet, and mobile screens." }),
+                Object.freeze({ name: "DOM Manipulation", desc: "Real-time element updates, interactive states, and dynamic UI rendering." }),
+                Object.freeze({ name: "Interactive Web Interfaces", desc: "Engaging controls, visual feedback, and browser-based utility tools." })
+            ])
+        }),
+        nextjs: Object.freeze({
+            id: "nextjs",
             badge: "Modern Frontend Architecture",
             title: "Next.js & React",
             summary: "Server-side rendering, static site generation, component-based frontend architecture, routing, and modern UI engineering.",
-            tech: ["React Components", "Next.js", "Routing", "Static Site Generation", "Server-Side Rendering", "Component-Based Architecture"],
-            subskills: [
-                { name: "React Components", desc: "Modular, reusable UI building blocks with predictable state and props." },
-                { name: "Next.js", desc: "Full-featured React framework workflows for modern web applications." },
-                { name: "Routing", desc: "Structured page and view navigation across application views." },
-                { name: "Static Site Generation", desc: "Pre-rendered pages for fast delivery and predictable load performance." },
-                { name: "Server-Side Rendering", desc: "Server-rendered views supporting dynamic content and strong SEO readiness." },
-                { name: "Component-Based Architecture", desc: "Scalable UI organization that keeps code maintainable as features grow." }
-            ]
-        },
-        nodejs: {
+            tech: Object.freeze(["React Components", "Next.js", "Routing", "Static Site Generation", "Server-Side Rendering", "Component-Based Architecture"]),
+            subskills: Object.freeze([
+                Object.freeze({ name: "React Components", desc: "Modular, reusable UI building blocks with predictable state and props." }),
+                Object.freeze({ name: "Next.js", desc: "Full-featured React framework workflows for modern web applications." }),
+                Object.freeze({ name: "Routing", desc: "Structured page and view navigation across application views." }),
+                Object.freeze({ name: "Static Site Generation", desc: "Pre-rendered pages for fast delivery and predictable load performance." }),
+                Object.freeze({ name: "Server-Side Rendering", desc: "Server-rendered views supporting dynamic content and strong SEO readiness." }),
+                Object.freeze({ name: "Component-Based Architecture", desc: "Scalable UI organization that keeps code maintainable as features grow." })
+            ])
+        }),
+        nodejs: Object.freeze({
+            id: "nodejs",
             badge: "Server & API Engineering",
             title: "Node.js & Backend",
             summary: "Server-side runtime logic, RESTful API design, asynchronous execution, database integration, and microservices.",
-            tech: ["Node.js", "REST APIs", "Backend Logic", "Asynchronous Programming", "Database Integration", "Server Architecture"],
-            subskills: [
-                { name: "Node.js", desc: "JavaScript server runtime for building fast, event-driven backend services." },
-                { name: "REST APIs", desc: "Structured HTTP endpoints for data exchange and client-server communication." },
-                { name: "Backend Logic", desc: "Business rules, request handling, validation, and application workflows." },
-                { name: "Asynchronous Programming", desc: "Non-blocking I/O operations and concurrent task orchestration." },
-                { name: "Database Integration", desc: "Connecting backend services with persistent data stores and queries." },
-                { name: "Server Architecture", desc: "Organized service boundaries and modular backend application structure." }
-            ]
-        },
-        arduino: {
+            tech: Object.freeze(["Node.js", "REST APIs", "Backend Logic", "Asynchronous Programming", "Database Integration", "Server Architecture"]),
+            subskills: Object.freeze([
+                Object.freeze({ name: "Node.js", desc: "JavaScript server runtime for building fast, event-driven backend services." }),
+                Object.freeze({ name: "REST APIs", desc: "Structured HTTP endpoints for data exchange and client-server communication." }),
+                Object.freeze({ name: "Backend Logic", desc: "Business rules, request handling, validation, and application workflows." }),
+                Object.freeze({ name: "Asynchronous Programming", desc: "Non-blocking I/O operations and concurrent task orchestration." }),
+                Object.freeze({ name: "Database Integration", desc: "Connecting backend services with persistent data stores and queries." }),
+                Object.freeze({ name: "Server Architecture", desc: "Organized service boundaries and modular backend application structure." })
+            ])
+        }),
+        arduino: Object.freeze({
+            id: "arduino",
             badge: "Embedded Hardware & IoT",
             title: "Arduino & Microcontrollers",
             summary: "Embedded systems programming, sensor interfacing, circuit engineering, C++ microcontroller firmware, and hardware prototyping.",
-            tech: ["Arduino", "Embedded Programming", "Sensor Integration", "Motor Control", "Microcontroller Firmware", "Hardware Prototyping"],
-            subskills: [
-                { name: "Arduino", desc: "Rapid hardware prototyping and microcontroller development across 100 beginner lab projects." },
-                { name: "Embedded Programming", desc: "Resource-aware code written directly for constrained hardware targets." },
-                { name: "Sensor Integration", desc: "Reading environmental and input signals through analog and digital pins." },
-                { name: "Motor Control", desc: "Driving actuators and motion components with controlled output signals." },
-                { name: "Microcontroller Firmware", desc: "Structured setup and loop routines managing hardware states reliably." },
-                { name: "Hardware Prototyping", desc: "Wiring circuits, testing schematics, and iterating physical builds." }
-            ]
-        },
-        cpp: {
+            tech: Object.freeze(["Arduino", "Embedded Programming", "Sensor Integration", "Motor Control", "Microcontroller Firmware", "Hardware Prototyping"]),
+            subskills: Object.freeze([
+                Object.freeze({ name: "Arduino", desc: "Rapid hardware prototyping and microcontroller development across 100 beginner lab projects." }),
+                Object.freeze({ name: "Embedded Programming", desc: "Resource-aware code written directly for constrained hardware targets." }),
+                Object.freeze({ name: "Sensor Integration", desc: "Reading environmental and input signals through analog and digital pins." }),
+                Object.freeze({ name: "Motor Control", desc: "Driving actuators and motion components with controlled output signals." }),
+                Object.freeze({ name: "Microcontroller Firmware", desc: "Structured setup and loop routines managing hardware states reliably." }),
+                Object.freeze({ name: "Hardware Prototyping", desc: "Wiring circuits, testing schematics, and iterating physical builds." })
+            ])
+        }),
+        cpp: Object.freeze({
+            id: "cpp",
             badge: "Systems & Algorithmic Foundations",
             title: "C & C++ Programming",
             summary: "Low-level system logic, data structures, algorithms, memory management, and efficient computational programming.",
-            tech: ["C", "C++", "Data Structures", "Algorithms", "Low-Level Programming", "Memory Management"],
-            subskills: [
-                { name: "C", desc: "Procedural systems programming close to hardware and operating interfaces." },
-                { name: "C++", desc: "Structured and object-oriented programming for performance-focused software." },
-                { name: "Data Structures", desc: "Organizing data efficiently for fast access, traversal, and manipulation." },
-                { name: "Algorithms", desc: "Step-by-step problem solving, search/lookup logic, and computational efficiency." },
-                { name: "Low-Level Programming", desc: "Direct control over execution flow, bitwise operations, and system behavior." },
-                { name: "Memory Management", desc: "Careful allocation, pointers, and resource lifecycle discipline." }
-            ]
-        },
-        python: {
+            tech: Object.freeze(["C", "C++", "Data Structures", "Algorithms", "Low-Level Programming", "Memory Management"]),
+            subskills: Object.freeze([
+                Object.freeze({ name: "C", desc: "Procedural systems programming close to hardware and operating interfaces." }),
+                Object.freeze({ name: "C++", desc: "Structured and object-oriented programming for performance-focused software." }),
+                Object.freeze({ name: "Data Structures", desc: "Organizing data efficiently for fast access, traversal, and manipulation." }),
+                Object.freeze({ name: "Algorithms", desc: "Step-by-step problem solving, search/lookup logic, and computational efficiency." }),
+                Object.freeze({ name: "Low-Level Programming", desc: "Direct control over execution flow, bitwise operations, and system behavior." }),
+                Object.freeze({ name: "Memory Management", desc: "Careful allocation, pointers, and resource lifecycle discipline." })
+            ])
+        }),
+        python: Object.freeze({
+            id: "python",
             badge: "Scripting, CLI & Security Tooling",
             title: "Python Automation",
             summary: "System utilities, password analysis tools, CLI applications, script automation, and cryptographic security analysis.",
-            tech: ["Python", "CLI Tools", "Script Automation", "System Utilities", "Data Processing", "Cryptographic Analysis"],
-            subskills: [
-                { name: "Python", desc: "Versatile scripting and automation language for rapid tool development." },
-                { name: "CLI Tools", desc: "Command-line utilities for focused, repeatable terminal workflows." },
-                { name: "Script Automation", desc: "Automating repetitive file, log, and operational tasks cleanly." },
-                { name: "System Utilities", desc: "Practical scripts for inspecting local system and network details." },
-                { name: "Data Processing", desc: "Parsing, filtering, and transforming structured and unstructured text data." },
-                { name: "Cryptographic Analysis", desc: "Evaluating password entropy, strength metrics, and hash resilience." }
-            ]
-        },
-        cybersecurity: {
+            tech: Object.freeze(["Python", "CLI Tools", "Script Automation", "System Utilities", "Data Processing", "Cryptographic Analysis"]),
+            subskills: Object.freeze([
+                Object.freeze({ name: "Python", desc: "Versatile scripting and automation language for rapid tool development." }),
+                Object.freeze({ name: "CLI Tools", desc: "Command-line utilities for focused, repeatable terminal workflows." }),
+                Object.freeze({ name: "Script Automation", desc: "Automating repetitive file, log, and operational tasks cleanly." }),
+                Object.freeze({ name: "System Utilities", desc: "Practical scripts for inspecting local system and network details." }),
+                Object.freeze({ name: "Data Processing", desc: "Parsing, filtering, and transforming structured and unstructured text data." }),
+                Object.freeze({ name: "Cryptographic Analysis", desc: "Evaluating password entropy, strength metrics, and hash resilience." })
+            ])
+        }),
+        cybersecurity: Object.freeze({
+            id: "cybersecurity",
             badge: "Security Testing & Defense",
             title: "Cybersecurity & Ethical Hacking",
             summary: "Exploring cybersecurity through ethical security testing, vulnerability analysis, defensive security tools, network monitoring and hands-on security labs.",
-            tech: ["Ethical Hacking", "Web Security", "Network Security", "Vulnerability Analysis", "Security Monitoring", "Linux Security (Kali Linux / Parrot OS)", "Python Security Automation", "Threat Analysis"],
-            subskills: [
-                { name: "Ethical Hacking", desc: "Hands-on security testing and lab exercises focused on understanding system weaknesses responsibly." },
-                { name: "Web Security", desc: "Inspecting web application behavior, input handling, and common web security risks." },
-                { name: "Network Security", desc: "Monitoring network traffic, analyzing connection behavior, and network diagnostics." },
-                { name: "Vulnerability Analysis", desc: "Identifying weak configurations, low-entropy credentials, and potential security flaws." },
-                { name: "Security Monitoring", desc: "Parsing logs and tracking relevant events to spot anomalies and security issues." },
-                { name: "Linux Security (Kali Linux / Parrot OS)", desc: "Working in Kali Linux and Parrot OS environments for command-line security labs." },
-                { name: "Python Security Automation", desc: "Building Python scripts for log file analysis, password auditing, and hash checks." },
-                { name: "Threat Analysis", desc: "Examining threat vectors, credential weaknesses, and defensive controls to build resilience." }
-            ]
-        }
-    };
+            tech: Object.freeze(["Ethical Hacking", "Web Security", "Network Security", "Vulnerability Analysis", "Security Monitoring", "Linux Security (Kali Linux / Parrot OS)", "Python Security Automation", "Threat Analysis"]),
+            subskills: Object.freeze([
+                Object.freeze({ name: "Ethical Hacking", desc: "Hands-on security testing and lab exercises focused on understanding system weaknesses responsibly." }),
+                Object.freeze({ name: "Web Security", desc: "Inspecting web application behavior, input handling, and common web security risks." }),
+                Object.freeze({ name: "Network Security", desc: "Monitoring network traffic, analyzing connection behavior, and network diagnostics." }),
+                Object.freeze({ name: "Vulnerability Analysis", desc: "Identifying weak configurations, low-entropy credentials, and potential security flaws." }),
+                Object.freeze({ name: "Security Monitoring", desc: "Parsing logs and tracking relevant events to spot anomalies and security issues." }),
+                Object.freeze({ name: "Linux Security (Kali Linux / Parrot OS)", desc: "Working in Kali Linux and Parrot OS environments for command-line security labs." }),
+                Object.freeze({ name: "Python Security Automation", desc: "Building Python scripts for log file analysis, password auditing, and hash checks." }),
+                Object.freeze({ name: "Threat Analysis", desc: "Examining threat vectors, credential weaknesses, and defensive controls to build resilience." })
+            ])
+        })
+    });
 
-    const skillCards = document.querySelectorAll('.skill-card');
+    const skillsGrid = document.getElementById('skills-grid');
+    const skillCards = Array.from(document.querySelectorAll('.skill-card'));
     const detailsPanel = document.getElementById('skill-details-panel');
     const detailsBadge = document.getElementById('skill-details-badge');
     const detailsTitle = document.getElementById('skill-details-title');
@@ -239,142 +274,146 @@ document.addEventListener('DOMContentLoaded', () => {
     const subskillsGrid = document.getElementById('skill-subskills-grid');
     const closeDetailsBtn = document.getElementById('skill-details-close');
 
-    let activeSkillKey = null;
-    let switchTimeoutId = null;
-    let collapseTimeoutId = null;
+    const explorerState = {
+        selectedSkillId: null,
+        isOpen: false,
+        transitionTimer: null
+    };
 
-    function clearPendingSkillTimers() {
-        if (switchTimeoutId) {
-            clearTimeout(switchTimeoutId);
-            switchTimeoutId = null;
-        }
-        if (collapseTimeoutId) {
-            clearTimeout(collapseTimeoutId);
-            collapseTimeoutId = null;
+    function clearExplorerTimer() {
+        if (explorerState.transitionTimer !== null) {
+            clearTimeout(explorerState.transitionTimer);
+            explorerState.transitionTimer = null;
         }
     }
 
-    function collapseSkillDetails() {
-        clearPendingSkillTimers();
-        activeSkillKey = null;
-
-        skillCards.forEach(btn => {
-            btn.classList.remove('active');
-            btn.setAttribute('aria-expanded', 'false');
-            btn.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
-        });
-
-        if (!detailsPanel) return;
-
-        detailsPanel.classList.remove('open', 'switching');
-        collapseTimeoutId = setTimeout(() => {
-            if (activeSkillKey === null && !detailsPanel.classList.contains('open')) {
-                detailsPanel.hidden = true;
+    function syncCardSelectionUI(selectedId) {
+        skillCards.forEach(card => {
+            const cardSkillId = card.dataset.skill;
+            const isSelected = Boolean(selectedId && cardSkillId === selectedId);
+            card.classList.toggle('active', isSelected);
+            card.setAttribute('aria-expanded', String(isSelected));
+            if (!isSelected) {
+                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
             }
-            collapseTimeoutId = null;
-        }, 350);
+        });
     }
 
-    function populateSkillContent(skillKey) {
-        const data = skillDetailsData[skillKey];
-        if (!data || !detailsPanel || !detailsTitle || !detailsSummary || !subskillsGrid) return false;
+    function renderSkillDetails(skillId) {
+        const entry = Object.prototype.hasOwnProperty.call(SKILLS_CATALOG, skillId)
+            ? SKILLS_CATALOG[skillId]
+            : null;
+        if (!entry || !detailsPanel || !detailsTitle || !detailsSummary || !subskillsGrid) return false;
 
         if (detailsBadge) {
-            detailsBadge.textContent = data.badge;
+            detailsBadge.textContent = entry.badge;
         }
-        detailsTitle.textContent = data.title;
-        detailsSummary.textContent = data.summary;
+        detailsTitle.textContent = entry.title;
+        detailsSummary.textContent = entry.summary;
 
         if (techTagsContainer) {
-            techTagsContainer.innerHTML = '';
-            data.tech.forEach(tagText => {
+            const tagsFrag = document.createDocumentFragment();
+            entry.tech.forEach(tagText => {
                 const chip = document.createElement('span');
                 chip.className = 'skill-tech-chip';
                 chip.textContent = tagText;
-                techTagsContainer.appendChild(chip);
+                tagsFrag.appendChild(chip);
             });
+            techTagsContainer.replaceChildren(tagsFrag);
         }
 
-        subskillsGrid.innerHTML = '';
-        data.subskills.forEach(item => {
-            const cardEl = document.createElement('div');
-            cardEl.className = 'subskill-item';
+        const subskillsFrag = document.createDocumentFragment();
+        entry.subskills.forEach(sub => {
+            const itemEl = document.createElement('div');
+            itemEl.className = 'subskill-item';
 
             const headingEl = document.createElement('h4');
-            headingEl.textContent = item.name;
+            headingEl.textContent = sub.name;
 
             const descEl = document.createElement('p');
-            descEl.textContent = item.desc;
+            descEl.textContent = sub.desc;
 
-            cardEl.appendChild(headingEl);
-            cardEl.appendChild(descEl);
-            subskillsGrid.appendChild(cardEl);
+            itemEl.appendChild(headingEl);
+            itemEl.appendChild(descEl);
+            subskillsFrag.appendChild(itemEl);
         });
+        subskillsGrid.replaceChildren(subskillsFrag);
 
         return true;
     }
 
-    function selectSkill(skillKey, clickedCard) {
-        if (!Object.prototype.hasOwnProperty.call(skillDetailsData, skillKey) || !detailsPanel) return;
+    function returnToSkillsGrid() {
+        clearExplorerTimer();
+        explorerState.selectedSkillId = null;
+        explorerState.isOpen = false;
+        syncCardSelectionUI(null);
 
-        const panelCurrentlyVisible = !detailsPanel.hidden && detailsPanel.classList.contains('open');
-        clearPendingSkillTimers();
-        activeSkillKey = skillKey;
+        if (!detailsPanel) return;
 
-        skillCards.forEach(btn => {
-            const isSelected = btn === clickedCard;
-            btn.classList.toggle('active', isSelected);
-            btn.setAttribute('aria-expanded', String(isSelected));
-            if (!isSelected) {
-                btn.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        detailsPanel.classList.remove('open', 'switching');
+        explorerState.transitionTimer = setTimeout(() => {
+            if (!explorerState.isOpen && explorerState.selectedSkillId === null) {
+                detailsPanel.hidden = true;
             }
-        });
+            explorerState.transitionTimer = null;
+        }, 350);
+    }
 
-        if (panelCurrentlyVisible) {
+    function openOrSwitchSkill(skillId) {
+        if (!Object.prototype.hasOwnProperty.call(SKILLS_CATALOG, skillId) || !detailsPanel) return;
+
+        const wasOpen = explorerState.isOpen && !detailsPanel.hidden;
+        clearExplorerTimer();
+        explorerState.selectedSkillId = skillId;
+        explorerState.isOpen = true;
+        syncCardSelectionUI(skillId);
+
+        if (wasOpen) {
             detailsPanel.classList.add('switching');
-            switchTimeoutId = setTimeout(() => {
-                if (activeSkillKey === skillKey) {
-                    populateSkillContent(skillKey);
+            explorerState.transitionTimer = setTimeout(() => {
+                if (explorerState.isOpen && explorerState.selectedSkillId === skillId) {
+                    renderSkillDetails(skillId);
                 }
                 detailsPanel.classList.remove('switching');
-                switchTimeoutId = null;
+                explorerState.transitionTimer = null;
             }, 140);
         } else {
             detailsPanel.classList.remove('switching');
             detailsPanel.hidden = false;
-            populateSkillContent(skillKey);
+            renderSkillDetails(skillId);
             requestAnimationFrame(() => {
-                if (activeSkillKey === skillKey) {
+                if (explorerState.isOpen && explorerState.selectedSkillId === skillId) {
                     detailsPanel.classList.add('open');
                 }
             });
         }
     }
 
-    skillCards.forEach(card => {
-        card.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const key = card.dataset.skill || card.getAttribute('data-skill');
-            if (!key || !Object.prototype.hasOwnProperty.call(skillDetailsData, key)) return;
+    if (skillsGrid) {
+        skillsGrid.addEventListener('click', (event) => {
+            const card = event.target instanceof Element ? event.target.closest('.skill-card') : null;
+            if (!card || !skillsGrid.contains(card)) return;
 
-            const isPanelOpen = detailsPanel && !detailsPanel.hidden && detailsPanel.classList.contains('open');
-            if (activeSkillKey === key && isPanelOpen) {
-                collapseSkillDetails();
-                return;
+            const skillId = card.dataset.skill;
+            if (!skillId || !Object.prototype.hasOwnProperty.call(SKILLS_CATALOG, skillId)) return;
+
+            if (explorerState.isOpen && explorerState.selectedSkillId === skillId) {
+                returnToSkillsGrid();
+            } else {
+                openOrSwitchSkill(skillId);
             }
-
-            selectSkill(key, card);
-        });
-    });
-
-    if (closeDetailsBtn) {
-        closeDetailsBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            collapseSkillDetails();
         });
     }
 
-    // 4. 3D Card Tilt Engine (Applied across Skill, Project, and Contact Cards)
+    if (closeDetailsBtn) {
+        closeDetailsBtn.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            returnToSkillsGrid();
+        });
+    }
+
+    // 5. 3D Card Tilt Engine (Applied across Skill, Project, and Contact Cards)
     const tiltCards = document.querySelectorAll('.card, .project-card, .contact-box');
 
     tiltCards.forEach(card => {
@@ -397,32 +436,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 5. Scroll Reveal Observer
-    const revealElements = document.querySelectorAll('.card, .project-card, .about-card, .contact-box, .section-title');
-
-    revealElements.forEach(el => el.classList.add('reveal'));
-
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('active');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, {
-        root: null,
-        threshold: 0.12
-    });
-
-    revealElements.forEach(el => revealObserver.observe(el));
-
     // 6. Scroll Progress Bar Update
     const progressBar = document.getElementById('scroll-progress');
     if (progressBar) {
         window.addEventListener('scroll', () => {
             const scrollTop = window.scrollY;
             const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const scrollPercent = (scrollTop / docHeight) * 100;
+            const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
             progressBar.style.width = scrollPercent + '%';
         });
     }
