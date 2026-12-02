@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     type();
 
-    // 3. Scroll Reveal Observer (Registered BEFORE Skills Explorer so skill cards never stay stuck at opacity: 0)
+    // 3. Scroll Reveal Observer (Uses .reveal.active exclusively)
     const revealElements = document.querySelectorAll('.card, .project-card, .about-card, .contact-box, .section-title');
 
     revealElements.forEach(el => el.classList.add('reveal'));
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     revealElements.forEach(el => revealObserver.observe(el));
 
-    // Safety fallback: ensure skill cards in or above viewport are active immediately
+    // Safety fallback: ensure skill cards in or near viewport are active immediately
     document.querySelectorAll('.skill-card').forEach(card => {
         const rect = card.getBoundingClientRect();
         if (rect.top < window.innerHeight * 1.15) {
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 4. Interactive Skills Explorer (Immutable Catalog + Single Source of Truth State)
+    // 4. Interactive Skills Explorer (Uses .skill-card.selected exclusively)
     const SKILLS_CATALOG = Object.freeze({
         web: Object.freeze({
             id: "web",
@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
         skillCards.forEach(card => {
             const cardSkillId = card.dataset.skill;
             const isSelected = Boolean(selectedId && cardSkillId === selectedId);
-            card.classList.toggle('active', isSelected);
+            card.classList.toggle('selected', isSelected);
             card.setAttribute('aria-expanded', String(isSelected));
             if (!isSelected) {
                 card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
