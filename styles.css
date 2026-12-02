@@ -317,6 +317,7 @@ header, section, footer {
     width: 100%;
     cursor: pointer;
     font-family: inherit;
+    visibility: visible;
 }
 
 .skill-card:focus-visible {
